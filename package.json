@@ -1,0 +1,19 @@
+{
+  "name": "backroom",
+  "version": "2.0.0",
+  "description": "Backroom — room-code multiplayer horror walk",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "TEST_TRANSPORT=memory node --test tests/*.test.mjs",
+    "test:network": "node --test tests/server.test.mjs",
+    "test:browser": "node tests/client-browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "ws": "^8.22.1"
+  }
+}

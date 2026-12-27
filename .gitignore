@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+
+# External binary asset bundles (excluded from source repository)
+web/rebuilt/
+web/tex/
+web/actors/
+web/ui-source/
+web/puzzle-models/
+web/entity/
+web/vendor/

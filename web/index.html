@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Backroom</title>
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c8bb7a'/%3E%3Crect x='6' y='6' width='20' height='20' fill='%23241f14'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="app">
+  <div id="viewport"></div>
+
+
+  <!-- ================= main menu ================= -->
+  <section id="screen-menu" class="screen active">
+    <div id="source-start-menu" aria-label="Main menu">
+      <button id="mode-single" class="source-start-button">Single Player</button>
+      <button id="mode-multi" class="source-start-button">MultiPlayer</button>
+      <button id="mode-language" class="source-start-button">Change Language</button>
+    </div>
+    <div class="menu-inner hidden" id="mode-panel">
+      <button id="mode-back" class="btn small">← BACK</button>
+      <div class="logo">
+        <h1>BACK<span>ROOM</span></h1>
+        <div class="sub">MULTIPLAYER</div>
+      </div>
+      <p class="tagline">Find the exit. Stay together.</p>
+
+      <div class="level-select">
+        <div class="label">SELECT LEVEL</div>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+
+      <label class="field">
+        <span>DISPLAY NAME</span>
+        <input id="name-input" maxlength="16" placeholder="Guest" autocomplete="off" spellcheck="false" />
+      </label>
+
+      <div class="actions">
+        <button id="btn-solo" class="btn ghost">PLAY SOLO</button>
+        <button id="btn-create" class="btn primary">CREATE ROOM</button>
+      </div>
+
+      <div class="join-row">
+        <input id="code-input" maxlength="4" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
+        <button id="btn-join" class="btn">JOIN</button>
+      </div>
+
+      <div class="settings">
+        <button id="btn-sound" class="chip on">SOUND: ON</button>
+        <button id="btn-voice" class="chip">VOICE: OFF</button>
+        <button id="btn-help" class="chip">CONTROLS</button>
+      </div>
+      <div class="credit">local reconstruction · 4 players · rooms by code</div>
+    </div>
+  </section>
+
+  <!-- ================= lobby ================= -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-inner">
+      <div class="lobby-head">
+        <div>
+          <div class="label">ROOM CODE</div>
+          <div id="room-code" class="code">----</div>
+        </div>
+        <div class="lobby-meta">
+          <div id="lobby-state">WAITING FOR PLAYERS</div>
+          <div class="hint">Share the code — everyone joins the same room, everyone spawns together.</div>
+          <button id="btn-copy" class="btn small" style="margin-top:10px">COPY INVITE LINK</button>
+        </div>
+      </div>
+
+      <div class="slots" id="slots"></div>
+
+      <div class="lobby-actions">
+        <button id="btn-start" class="btn primary" disabled>START GAME</button>
+        <button id="btn-leave" class="btn ghost">LEAVE</button>
+      </div>
+      <div class="lobby-note" id="lobby-note">Only the host can start the run.</div>
+
+      <div class="chat-panel">
+        <div id="chat-log" class="chat-log"></div>
+        <input id="chat-input" placeholder="press T to chat" maxlength="220" autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= hud ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="obj">
+        <div class="obj-title" id="level-name">LEVEL 0</div>
+        <div class="obj-text" id="objective">Start the generator and fix the Fuse Box to scan the card</div>
+      </div>
+      <div class="players" id="hud-players"></div>
+    </div>
+
+    <div id="threat-tag" class="hidden"></div>
+
+    <div class="hud-bottom">
+      <div class="hud-meters">
+        <div id="inventory-bar" class="inventory-bar hidden"></div>
+        <div class="meters-row">
+          <div class="bar">
+            <div class="bar-label" id="stamina-label">STAMINA</div>
+            <div class="bar-track"><div id="stamina-fill" class="bar-fill"></div></div>
+          </div>
+          <div class="bar noise-bar">
+            <div class="bar-label" id="noise-label">NOISE</div>
+            <div class="bar-track"><div id="noise-fill" class="bar-fill noise-fill"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="status" id="status-line"></div>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="interact-prompt" class="hidden"></div>
+    <div id="lock-hint" class="hidden">CLICK TO LOOK AROUND</div>
+    <div id="hidden-tag" class="hidden">HIDDEN</div>
+    <div id="chat-overlay" class="chat-overlay"></div>
+    <div id="toast" class="toast"></div>
+    <div id="fx-flash"></div>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+  </div>
+
+  <!-- ================= overlays ================= -->
+  <div id="death" class="overlay hidden">
+    <div class="death-inner">
+      <h2>YOU DIED</h2>
+      <p id="death-reason">An entity found you.</p>
+      <div class="respawn">respawning in <span id="respawn-t">5</span>s</div>
+    </div>
+  </div>
+
+  <div id="descend" class="overlay hidden">
+    <div class="descend-inner">
+      <div class="descend">DESCENDING</div>
+      <div id="descend-name">LEVEL 1</div>
+    </div>
+  </div>
+
+  <div id="win" class="overlay hidden">
+    <div class="win-inner">
+      <h2>YOU MADE IT OUT</h2>
+      <p>Your team reached the end. The hum is finally gone.</p>
+      <button id="btn-again" class="btn primary">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="pause-inner">
+      <h2>PAUSED</h2>
+      <p>Page zoom: Ctrl+0 / ⌘+0 on desktop · Pinch inward on touch screens</p>
+      <p>WASD move · SHIFT sprint · C crouch · F flashlight · E interact · T chat</p>
+      <button id="btn-resume" class="btn primary">RESUME</button>
+      <button id="btn-quit" class="btn ghost">QUIT TO MENU</button>
+    </div>
+  </div>
+
+  <div id="help" class="overlay hidden">
+    <div class="help-inner">
+      <h2>HOW TO SURVIVE</h2>
+      <ul>
+        <li><b>WASD</b> walk, <b>SHIFT</b> sprint, <b>C</b> crouch, <b>F</b> flashlight.</li>
+        <li><b>E</b> picks up a nearby fuse or inserts carried fuses into the fuse box.</li>
+        <li>Level Fun has four fuse slots, with one fuse already inserted. Find the other three.</li>
+        <li>The other available levels use exit triggers. Regroup with your team at the exit.</li>
+        <li>Click the game to look around. <b>Esc</b> releases the mouse; <b>T</b> opens chat.</li>
+      </ul>
+      <button id="btn-help-close" class="btn primary">GOT IT</button>
+    </div>
+  </div>
+</div>
+
+  <button id="btn-reset-zoom" class="btn small" type="button" hidden>FIT TO SCREEN</button>
+  <button id="btn-fullscreen" class="btn small" type="button" hidden>FULLSCREEN</button>
+<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/source-menu.js"></script>
+</body>
+</html>
